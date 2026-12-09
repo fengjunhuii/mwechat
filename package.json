@@ -1,0 +1,38 @@
+{
+  "name": "mwechat",
+  "version": "0.1.0",
+  "private": true,
+  "description": "鲸吞 — 微信素材收集机器人（官方 ilink bot 接口），自动提取/摘要/分类直写 Obsidian 知识库，支持检索问答",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fengjunhuii/mwechat.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "tsx src/main.ts",
+    "build": "tsc -p tsconfig.json",
+    "gate": "tsc --noEmit -p tsconfig.json && vitest run",
+    "test": "vitest run",
+    "watchdog:install": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install-watchdog.ps1",
+    "watchdog:check": "node scripts/watchdog-check.mjs"
+  },
+  "dependencies": {
+    "@mozilla/readability": "^0.6.0",
+    "jsdom": "^31.0.1",
+    "qrcode": "^1.5.4",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^26.6.11",
+    "@types/qrcode": "^1.5.6",
+    "playwright": "^1.65.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

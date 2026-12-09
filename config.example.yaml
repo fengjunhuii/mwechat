@@ -1,0 +1,43 @@
+# 鲸吞 wechat-kb-bot 配置示例 — 复制为 config.yaml 后按需修改（config.yaml 不入库）
+# 密钥只走环境变量（.env 的 WEKB_LLM_API_KEY），不写进本文件
+
+mobsidian_root: "C:/your-knowledge-base"   # 你的 Obsidian 知识库根目录（唯一必改项）
+
+schedule:
+  ingest_cron: "0 22 * * *"                # 每日定时消化管线（结构化 _raw 的 URL 素材）
+  heartbeat: "09:00"
+  scope: "全队列消化模式：优先处理 _raw/wechat/ 的新增微信素材，然后继续处理队列剩余项，接近上下文极限前持久化队列续跑。不要向用户询问处理范围，直接按此执行"
+
+dedup:
+  window_days: 30                          # 内容哈希/URL 去重窗口
+
+translate:
+  enabled: true                            # 英文文章自动翻译为中文（只存译文）
+
+limits:
+  image_max_mb: 20
+  ocr_min_chars: 10
+  body_min_chars: 200
+  fetch_timeout_s: 20
+
+retry:
+  backoff_seconds: [10, 60, 300]
+
+watchdog:
+  check_interval_s: 300
+  heartbeat_stale_s: 180
+
+llm:
+  base_url: "https://openrouter.ai/api/v1" # 任意 OpenAI 兼容端点（本地 magpie 网关亦可：http://127.0.0.1:3425/v1）
+  api_key_env: "WEKB_LLM_API_KEY"
+  text_model: "填你的文本模型"              # 例：nvidia/nemotron-3-ultra-550b-a55b:free
+  vision_model: "填你的视觉模型"            # 需支持 image_url 输入，例：nvidia/nemotron-3.5-super-vl-120b-a12b
+
+agent:
+  enabled: true                            # agent 意图路由（查询/入库/归档）与 KB 感知直写
+
+kb:
+  inbox_dir: "收件箱"                      # 素材无合适分类时的兜底目录（自动创建于知识库根）
+
+sanitize:
+  extra: []                                # 额外脱敏模式（正则字符串）
