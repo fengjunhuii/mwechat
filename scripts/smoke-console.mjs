@@ -12,6 +12,7 @@ import { join } from 'node:path'
 import { loadConfig } from '../src/config.js'
 import { createConsoleServer } from '../src/console.js'
 import { MessageQueue } from '../src/queue.js'
+import { buildPathsPayload } from '../src/paths.js'
 
 let passCount = 0
 let failCount = 0
@@ -129,6 +130,7 @@ const server = createConsoleServer({
   },
   logDir,
   watchdogProbe: async () => true,
+  pathsPayload: buildPathsPayload({ mode: 'dev', execPath: '', root, mobsidianRoot: cfg.mobsidianRoot, port: 6178 }),
 })
 await server.start()
 const port = server.port()
@@ -153,6 +155,14 @@ try {
     'A-3 状态 200 且含规格字段',
     res.status === 200 && ['backlog', 'today_done', 'pipeline_line', 'llm_calls_today', 'watchdog', 'materials_total', 'bound_account_masked'].every((k) => k in statusBody),
     JSON.stringify(statusBody).slice(0, 200),
+  )
+
+  // A-3b 路径清单对象（行 11，规格 06 §4）
+  const pv = statusBody.paths
+  check(
+    'A-3b paths 路径清单（mode/root/config/console_url，dev 无 exe_path）',
+    !!pv && pv.mode === 'dev' && pv.root === root && pv.config === join(root, 'config.yaml') && !('exe_path' in pv) && pv.console_url === 'http://127.0.0.1:6178',
+    JSON.stringify(pv)?.slice(0, 200) ?? 'paths 缺失',
   )
 
   // A-4 config 脱敏
@@ -229,10 +239,11 @@ try {
   const html = await res.text()
   check('A-14 GET / → 200 text/html 不含 token', res.status === 200 && (res.headers.get('content-type') ?? '').includes('text/html') && !html.includes(token), `ct=${res.headers.get('content-type')}`)
 
-  // A-14b 页面 served 断言：GET / 下发的就是正式控制台页字节（行 5：四页签/深色锚/token 视图随服务端出页）
+  // A-14b 页面 served 断言：GET / 下发的就是正式控制台页字节（行 5：四页签/主题锚/token 视图随服务端出页；
+  // 2026-12-14 行 11：19ed316 浅色改版后深色锚 --bg:#111418 过期未随改版更新（存量失败），换现主题锚 --bg:#f7f4ee）
   check(
     'A-14b 正式页 served（四页签/深色锚/token 视图/零 innerHTML）',
-    ['data-tab="overview"', 'data-tab="settings"', 'data-tab="materials"', 'data-tab="logs"', '--bg:#111418', '访问令牌', '保存并进入'].every((s) => html.includes(s)) && !/\.innerHTML\b/u.test(html),
+    ['data-tab="overview"', 'data-tab="settings"', 'data-tab="materials"', 'data-tab="logs"', '--bg:#f7f4ee', '访问令牌', '保存并进入'].every((s) => html.includes(s)) && !/\.innerHTML\b/u.test(html),
     `len=${html.length}`,
   )
 

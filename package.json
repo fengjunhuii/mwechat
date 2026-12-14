@@ -15,6 +15,7 @@
   "scripts": {
     "dev": "tsx src/main.ts",
     "build": "tsc -p tsconfig.json",
+    "exe": "npm run build && node scripts/build-exe.mjs",
     "gate": "tsc --noEmit -p tsconfig.json && vitest run",
     "test": "vitest run",
     "watchdog:install": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install-watchdog.ps1",
@@ -30,7 +31,9 @@
     "@types/jsdom": "^30.0.0",
     "@types/node": "^26.6.11",
     "@types/qrcode": "^1.5.6",
+    "esbuild": "^0.28.2",
     "playwright": "^1.65.2",
+    "postject": "^1.0.0-alpha.6",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"

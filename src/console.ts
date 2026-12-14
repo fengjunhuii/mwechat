@@ -11,6 +11,7 @@ import { getLlmCallsToday } from './llm.js'
 import { heartbeatAgeSeconds } from './lock.js'
 import type { MessageQueue } from './queue.js'
 import { CONSOLE_PAGE_HTML } from './console-page.js'
+import type { PathsPayload } from './paths.js'
 import { log } from './logger.js'
 
 /**
@@ -46,6 +47,8 @@ export interface ConsoleDeps {
   logDir?: string
   /** watchdog 注册探测（默认查计划任务 WeKB-Watchdog；测试注入假探针）。 */
   watchdogProbe?: () => Promise<boolean>
+  /** /api/status 附带路径清单（行 11；main 用 buildPathsPayload 生成；沙箱可不传）。 */
+  pathsPayload?: PathsPayload
 }
 
 export interface ConsoleHandle {
@@ -400,6 +403,7 @@ export function createConsoleServer(deps: ConsoleDeps): ConsoleHandle {
         bound_account_masked: readBoundAccountMasked(deps.dataDir),
         llm_calls_today: getLlmCallsToday(),
         watchdog,
+        ...(deps.pathsPayload ? { paths: deps.pathsPayload } : {}),
       })
       return
     }

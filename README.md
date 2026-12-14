@@ -30,6 +30,11 @@ npm run dev
 
 # 4. 生产形态
 npm run build && npm run watchdog:install   # 计划任务每 5 分钟守护拉起
+
+# 5. 打包单文件 EXE（可选，Windows）
+npm run exe    # 产出 release/mwechat.exe（~106MB，Node 运行时+依赖内嵌，目标机免装 Node）
+# 把 config.yaml（复制 config.example.yaml 改 mobsidian_root）与 .env 放 EXE 同目录，双击启动；
+# data/ logs/ 自动生成；已在运行时再次双击 = 弹出控制台
 ```
 
 > Node ≥ 22。`mobsidian_root` 是唯一必改项：改成你的知识库根目录，启动后自动适配其分类结构。

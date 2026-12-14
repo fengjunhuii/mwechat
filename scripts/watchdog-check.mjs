@@ -27,7 +27,7 @@ function heartbeatAgeSeconds() {
 
 function killByPid(pid) {
   // spawnSync 直调 taskkill（不走 shell，规避 MSYS 路径转换）
-  const r = spawnSync('taskkill', ['/PID', String(pid), '/F'], { stdio: 'ignore' })
+  const r = spawnSync('taskkill', ['/PID', String(pid), '/F'], { stdio: 'ignore', windowsHide: true })
   return r.status === 0
 }
 
@@ -41,7 +41,7 @@ if (existsSync(lockPath)) {
     const { pid } = JSON.parse(readFileSync(lockPath, 'utf8'))
     if (pid && killByPid(pid)) wlog(`已强杀残留进程 PID ${pid}`)
     else wlog(`lock PID ${pid} 不存活`)
-    spawnSync('cmd.exe', ['/c', 'del', '/f', '/q', lockPath], { stdio: 'ignore' })
+    spawnSync('cmd.exe', ['/c', 'del', '/f', '/q', lockPath], { stdio: 'ignore', windowsHide: true })
   } catch (err) {
     wlog(`锁处理异常：${err.message}`)
   }
@@ -52,6 +52,6 @@ if (!existsSync(entry)) {
   wlog('dist/main.js 不存在：先执行 npm run build')
   process.exit(1)
 }
-const child = spawn(process.execPath, [entry], { cwd: repoRoot, detached: true, stdio: 'ignore' })
+const child = spawn(process.execPath, [entry], { cwd: repoRoot, detached: true, stdio: 'ignore', windowsHide: true })
 child.unref()
 wlog(`已重启服务（PID ${child.pid}）`)

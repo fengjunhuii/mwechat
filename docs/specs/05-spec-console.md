@@ -32,7 +32,7 @@ G4（PRD §1.2）：服务运行可观测、核心配置可管理——当前改
 |---|---|---|
 | C-1 | HTTP 服务 | node:http 内嵌主进程；仅绑定 `127.0.0.1:6178`；端口占用 → 启动失败，日志报 `EADDRINUSE` 并退出（不自动换端口） |
 | C-2 | 鉴权 | `GET /` 公开返回静态页；其余 `/api/*` 全部校验 `Authorization: Bearer <token>`；token=`crypto.randomBytes(32).toString('hex')`（64 字符），首启生成写 `data/console-token`（权限 0600，不入 git）；显式禁止 cookie/查询参数鉴权 |
-| C-3 | 概览数据 | GET /api/status：心跳秒龄/运行时长/在线/队列积压/今日收录/素材总数/管线状态行（复用 scheduler.statusLine()）/绑定账号脱敏（前 8 字符+***）/今日 LLM 调用次数 |
+| C-3 | 概览数据 | GET /api/status：心跳秒龄/运行时长/在线/队列积压/今日收录/素材总数/管线状态行（复用 scheduler.statusLine()）/绑定账号脱敏（前 8 字符+***）/今日 LLM 调用次数；行 11 起另含 `paths` 路径清单对象（字段表见 06-spec-exe-packaging §4，概览页「路径」卡片渲染） |
 | C-4 | LLM 调用计数 | llm.ts chatText/chatVision 每次成功调用计数+1（内存，按本地日期归属）；跨日重置；**进程重启归零**（明示不持久化） |
 | C-5 | 配置读写 | GET /api/config（api_key 脱敏为 configured:true/false）/ PUT /api/config 部分更新（键值校验后写盘：config.yaml **临时文件+rename 原子写** round-trip 保留注释；WEKB_LLM_API_KEY 写 .env） |
 | C-6 | 热加载边界 | **热生效**：dedup.window_days / limits.* / translate.enabled / retry.backoff_seconds / schedule.ingest_cron / schedule.scope / schedule.heartbeat；**需重启**：llm.base_url / llm.api_key（.env）/ llm.text_model / llm.vision_model / mobsidian_root / gateway 绑定端口。PUT 响应逐键返回 `hot: true/false` |
@@ -72,7 +72,7 @@ G4（PRD §1.2）：服务运行可观测、核心配置可管理——当前改
 | 方法 | 路径 | 成功响应 | 错误码 |
 |---|---|---|---|
 | GET | `/` | text/html 静态页 | — |
-| GET | `/api/status` | `{online, uptime_s, heartbeat_age_s, backlog, today_done, materials_total, pipeline_line, bound_account_masked, llm_calls_today, watchdog}` | 401 |
+| GET | `/api/status` | `{online, uptime_s, heartbeat_age_s, backlog, today_done, materials_total, pipeline_line, bound_account_masked, llm_calls_today, watchdog, paths}` | 401 |
 | GET | `/api/config` | `{config: <脱敏后全键>, hot_keys: [热生效键列表]}` | 401 |
 | PUT | `/api/config` | `{results: [{key, written, hot, error?}]}` | 401 / 400 校验失败 |
 | POST | `/api/llm/test` | `{ok, model, latency_ms}` | 401 / 502 上游失败（error 含原因，过滤 key） |

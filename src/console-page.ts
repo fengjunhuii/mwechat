@@ -448,6 +448,27 @@ function renderStatus(d) {
     card.appendChild(el('div', 'v' + (cards[i][2] ? ' ' + cards[i][2] : ''), cards[i][1]));
     wrap.appendChild(card);
   }
+  var pv = d.paths;
+  if (pv) {
+    var pathCards = [
+      ['EXE 路径', pv.exe_path || ''],
+      ['数据根', pv.root],
+      ['配置文件', pv.config],
+      ['密钥文件', pv.env],
+      ['数据目录', pv.data],
+      ['日志目录', pv.logs],
+      ['知识库根', pv.kb_root],
+      ['控制台地址', pv.console_url]
+    ];
+    for (var j = 0; j < pathCards.length; j++) {
+      if (!pathCards[j][1]) continue;
+      var pcard = el('div', 'card');
+      pcard.title = pathCards[j][1];
+      pcard.appendChild(el('div', 'k', pathCards[j][0]));
+      pcard.appendChild(el('div', 'v', pathCards[j][1]));
+      wrap.appendChild(pcard);
+    }
+  }
   gid('pipeline-line').textContent = d.pipeline_line || '—';
 }
 
